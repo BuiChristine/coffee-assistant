@@ -62,9 +62,8 @@ class ChatRequest(BaseModel):
 
 @app.post("/chat")
 def chat_endpoint(req: ChatRequest):
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=req.message,
+    chat = client.chats.create(
+        model="gemini-3.5-flash-lite",
         config=types.GenerateContentConfig(
             system_instruction=(
                 "You are a helpful local coffee shop assistant. "
@@ -74,4 +73,5 @@ def chat_endpoint(req: ChatRequest):
             tools=[find_coffee_shops],
         ),
     )
+    response = chat.send_message(req.message)
     return {"reply": response.text}
